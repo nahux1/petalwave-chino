@@ -284,6 +284,12 @@ class MainActivity : Activity() {
         @JavascriptInterface fun lyrics(json: String) = PlayerService.lyrics(json)
         @JavascriptInterface fun sensors(flip: Boolean, run: Boolean, sleep: Boolean) = PlayerService.sensors(flip, run, sleep)
         @JavascriptInterface fun audioOut(): String = audioOutJson()
+        // 🇨🇳 celulares chinos: la marca y los atajos a "inicio automático" y "sin límite de batería"
+        @JavascriptInterface fun maker(): String = (Build.MANUFACTURER ?: "").lowercase()
+        @JavascriptInterface fun openAutostart(): Boolean = openFirst(AUTOSTART)
+        @JavascriptInterface fun openBattery(): Boolean = openFirst(listOf(
+            Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))))
         // alarma con música: alarma del sistema (suena aunque el celular esté bloqueado); "0" la borra
         @JavascriptInterface fun alarm(at: String) = runOnUiThread {
             try {
@@ -371,6 +377,28 @@ class MainActivity : Activity() {
     private val audioCb = object : android.media.AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out android.media.AudioDeviceInfo>?) { cmd("audioout") }
         override fun onAudioDevicesRemoved(removed: Array<out android.media.AudioDeviceInfo>?) { cmd("audioout") }
+    }
+    // pantallas de "inicio automático" de cada marca (cambian según la versión: se prueba una por una)
+    private val AUTOSTART: List<Intent> get() = listOf(
+        "com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity",
+        "com.huawei.systemmanager/com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+        "com.huawei.systemmanager/com.huawei.systemmanager.optimize.process.ProtectActivity",
+        "com.hihonor.systemmanager/com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+        "com.coloros.safecenter/com.coloros.safecenter.permission.startup.StartupAppListActivity",
+        "com.coloros.safecenter/com.coloros.safecenter.startupapp.StartupAppListActivity",
+        "com.oplus.safecenter/com.oplus.safecenter.permission.startup.StartupAppListActivity",
+        "com.vivo.permissionmanager/com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+        "com.iqoo.secure/com.iqoo.secure.ui.phoneoptimize.BgStartUpManager",
+        "com.meizu.safe/com.meizu.safe.security.SHOW_APPSEC",
+        "com.letv.android.letvsafe/com.letv.android.letvsafe.AutobootManageActivity",
+    ).map { Intent().setComponent(android.content.ComponentName.unflattenFromString(it)) } +
+        listOf(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    private fun openFirst(list: List<Intent>): Boolean {
+        // se intenta abrir directamente (desde Android 11, sin <queries> no se puede preguntar antes si existe)
+        for (i in list) {
+            try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true } catch (_: Exception) {}
+        }
+        return false
     }
     // la salida que se está usando: bluetooth > con cable/USB > parlante del celular
     fun audioOutJson(): String = try {

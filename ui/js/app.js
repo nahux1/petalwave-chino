@@ -52,6 +52,7 @@ import { initDevSound } from './devsound.js';
 import { initReleases } from './releases.js';
 import { initAch } from './achievements.js';
 import { initMonthly } from './monthly.js';
+import { initCn } from './cnmode.js';
 import { initGifts } from './gifts.js';
 import { initWeather } from './weather.js';
 import { initWeekly } from './weekly.js';
@@ -478,6 +479,7 @@ async function boot() {
   initPhone();
   initHw();
   initDevSound();
+  initCn();
   initGenCovers();
   initMap();
   initTikTok();

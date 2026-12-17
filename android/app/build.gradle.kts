@@ -45,11 +45,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.petalwave.app"
+        applicationId = "com.petalwave.cn"   // Petalwave CN: otra app, se instala al lado de la normal
         minSdk = 24
         targetSdk = 34
         versionCode = 39
-        versionName = "1.24.0"
+        versionName = "1.24.0-cn1"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     signingConfigs {

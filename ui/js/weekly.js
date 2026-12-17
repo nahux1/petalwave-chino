@@ -15,7 +15,7 @@ export function weekKey(d = new Date()) {
 }
 let busy = false;
 export async function buildWeekly(force = false) {
-  if (busy || P.get('weeklyOn') === false) return null;
+  if (busy || P.get('weeklyOn') === false || document.body.classList.contains('cn-no-yt')) return null;
   const wk = weekKey();
   if (!force && P.get('weeklyWeek') === wk) return null;
   busy = true;

@@ -28,7 +28,7 @@ export function diff(s, artist, items, year = new Date().getFullYear()) {
 }
 let busy = false;
 export async function checkReleases(force = false) {
-  if (busy || P.get('releases') === false || navigator.onLine === false) return;
+  if (busy || P.get('releases') === false || navigator.onLine === false || document.body.classList.contains('cn-no-yt')) return;
   const s = state();
   if (!force && Date.now() - s.at < EVERY) return;
   busy = true;

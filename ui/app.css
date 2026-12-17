@@ -1740,3 +1740,11 @@ body.noanim .ghearts{display:none}
 .mo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 6px; }
 .mo-kpis > div { display: flex; flex-direction: column; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
 .mo-kpis b { font-size: 26px; color: var(--ac); }
+
+/* 🇨🇳 Petalwave CN: lo que no responde desde esta conexión se oculta (cnmode.js) */
+.cn-no-yt nav [data-ws="explore"], .cn-no-yt nav [data-ws="sync"], .cn-no-yt [data-hx="ask"] { display: none !important; }
+.cn-no-wiki [data-lt="story"] { display: none !important; }
+.cn-no-ntfy [data-hx="gifts"], .cn-no-ntfy [data-hx="couple"] { display: none !important; }
+.cn-no-meteo [data-hx="wx"], .cn-no-meteo .xcard[data-card="weather"] { display: none !important; }
+.cn-no-yt .xcard[data-card="releases"], .cn-no-yt .xcard[data-card="weekly"] { display: none !important; }
+.cn-steps { line-height: 1.6; padding-left: 20px; }

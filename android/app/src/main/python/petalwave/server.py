@@ -1901,7 +1901,44 @@ def support_url(u):
     return x.geturl() if x.scheme == "https" and ok else ""
 
 
+# 🇨🇳 Petalwave CN: ¿qué sitios responden desde esta conexión? (en China, sin VPN, YouTube/Google/Wikipedia no)
+REACH_HOSTS = {"yt": "https://music.youtube.com/", "google": "https://www.google.com/generate_204", "wiki": "https://es.wikipedia.org/static/favicon/wikipedia.ico",
+               "github": "https://github.com/favicon.ico", "ntfy": "https://ntfy.sh/v1/health", "lrclib": "https://lrclib.net/", "meteo": "https://api.open-meteo.com/"}
+_reach = {"at": 0, "v": None}
+
+
+def reach(force=False):
+    if not force and _reach["v"] and time.time() - _reach["at"] < 600:
+        return _reach["v"]
+    out = {}
+
+    def probe(k, url):
+        t0 = time.time()
+        try:
+            req = urllib.request.Request(url, method="GET", headers={"User-Agent": "Petalwave-Android"})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                r.read(256)
+            out[k] = {"ok": True, "ms": int((time.time() - t0) * 1000)}
+        except urllib.error.HTTPError as e:   # respondió (aunque sea un error): el sitio se alcanza
+            out[k] = {"ok": e.code < 500, "ms": int((time.time() - t0) * 1000)}
+        except Exception:
+            out[k] = {"ok": False}
+    th = [threading.Thread(target=probe, args=(k, u), daemon=True) for k, u in REACH_HOSTS.items()]
+    for t in th:
+        t.start()
+    for t in th:
+        t.join(7)
+    for k in REACH_HOSTS:
+        out.setdefault(k, {"ok": False})
+    _reach.update(at=time.time(), v=out)
+    return out
+
+
 def update_info(force=False):
+    # Petalwave CN (prueba): sin actualizaciones automáticas. La de GitHub es otra app (com.petalwave.app) y no
+    # se tiene que instalar encima; las versiones nuevas de esta se pasan a mano
+    return {"current": APP_VERSION, "latest": APP_VERSION, "hasUpdate": False, "canAuto": False, "apk": None, "disabled": True,
+            "page": "", "notes": "", "title": "Petalwave CN " + APP_VERSION}
     try:
         m = get_json("https://github.com/nahux1/PETALWAVE/releases/latest/download/latest.json")
         a = m.get("android") or {}
@@ -2702,6 +2739,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json(200, {"free": None, "error": str(e)})
         if p == "/api/sys":
             return self.send_json(200, sys_stats())
+        if p == "/api/reach":
+            return self.send_json(200, reach(q.get("force") == "1"))
         if p == "/api/update" and M == "GET":
             return self.send_json(200, update_info())
         if p == "/api/update/apply":

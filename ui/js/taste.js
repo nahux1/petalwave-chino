@@ -259,6 +259,7 @@ let discovering = null;
 export function cachedDiscover() { const c = local.get(CACHE_KEY, null); return c && Date.now() - c.at < 6 * 3600e3 ? c : null; }
 export async function recsOnline({ force = false, n = 40 } = {}) {
   if (!force) { const c = cachedDiscover(); if (c) { for (const it of c.items) if (!T('yt_' + it.videoId)) remoteTrack(it); return c; } }
+  if (document.body.classList.contains('cn-no-yt')) return { items: [] };   // 🇨🇳 sin YouTube Music (cnmode.js)
   if (discovering) return discovering;
   discovering = (async () => {
     const p = profile();
