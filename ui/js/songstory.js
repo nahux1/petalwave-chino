@@ -22,7 +22,7 @@ async function summary(lang, title) {
 async function findSong(lang, title, artist) {
   const want = norm(title);
   if (want.length < 2) return null;
-  const word = lang === 'es' ? 'canción' : lang === 'pt' ? 'canção' : 'song';
+  const word = lang === 'es' ? 'canción' : lang === 'zh' ? '歌曲' : 'song';
   for (const t of await search(lang, `${title} ${artist} ${word}`)) {
     if (norm(t.replace(/\s*\(.*\)$/, '')) !== want) continue;
     const s = await summary(lang, t);
@@ -44,7 +44,7 @@ export async function storyOf(t) {
   const artist = mainArtist(t.artist), key = norm(t.title) + '|' + norm(artist);
   const cache = local.get(KEY, {}) || {};
   if (cache[key] && Date.now() - cache[key].at < 30 * 864e5) return cache[key];
-  const langs = [...new Set([getLang && getLang() === 'pt' ? 'pt' : 'es', 'en'])];
+  const langs = getLang && getLang() === 'zh' ? ['zh', 'en', 'es'] : getLang() === 'en' ? ['en', 'es'] : ['es', 'en'];
   let song = null, art = null;
   for (const l of langs) { if (!song) song = await findSong(l, t.title, artist).catch(() => null); if (!art) art = await findArtist(l, artist).catch(() => null); if (song && art) break; }
   const r = { song, art, at: Date.now() };

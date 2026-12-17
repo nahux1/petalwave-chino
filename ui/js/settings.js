@@ -54,7 +54,7 @@ export async function renderSettings() {
       ${p.bday && p.bday.d ? '<div class="cfrow"><span>¿ya es tu cumple?<span class="m">el regalo se abre desde Inicio ese día</span></span><button class="cb sm" id="cBdDel">borrar la fecha</button></div>' : ''}
     </div>
     <div class="cfgsec"><h3>🌐 idioma · language</h3>
-      <div class="cfrow"><span>idioma de la interfaz<span class="m" data-raw>Español · English · Português</span></span><select id="cLang" data-raw>${LANGS.map(([v, l]) => `<option value="${v}" ${getLang() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="cfrow"><span>idioma de la interfaz<span class="m" data-raw>Español · English · 中文</span></span><select id="cLang" data-raw>${LANGS.map(([v, l]) => `<option value="${v}" ${getLang() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     </div>
     <div class="cfgsec"><h3>◐ tema</h3>
       <div class="themes">${Object.entries(allThemes()).map(([k, t]) => `<button class="th-card ${p.theme === k ? 'on' : ''}" data-theme="${k}" title="${esc(t.desc)}">${sw(t)}<b>${t.mine ? '✎ ' : ''}${esc(t.name)}</b><div class="m">${esc(t.desc)}</div></button>`).join('')}</div>

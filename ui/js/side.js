@@ -226,7 +226,7 @@ const WORD_KEY = 'pw-lyr-words';
 async function wordMeaning(raw, el) {
   const word = String(raw || '').replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, '').toLowerCase().slice(0, 40);
   if (!word) return;
-  const to = getLang(), cache = local.get(WORD_KEY, {}) || {}, ck = to + ':' + word;
+  const to = getLang() === 'zh' ? 'zh-CN' : getLang(), cache = local.get(WORD_KEY, {}) || {}, ck = to + ':' + word;
   el.classList.add('lw-hit'); setTimeout(() => el.classList.remove('lw-hit'), 1200);
   let out = cache[ck];
   if (!out) {
@@ -249,7 +249,7 @@ async function toggleTranslation() {
   if (lyr.tr) { lyr.tr = null; lyr.trOff = true; return paintLyrics(); }
   const src = lyr.lines ? lyr.lines.map((l) => l.text) : String(lyr.plain || '').split(/\r?\n/);
   if (!src.length) return;
-  const to = getLang();
+  const to = getLang() === 'zh' ? 'zh-CN' : getLang();
   const cache = local.get(TR_KEY, {}) || {}, ck = lyr.id + ':' + to;
   if (cache[ck]) { lyr.tr = cache[ck].lines; lyr.trOff = false; return paintLyrics(); }
   const id = lyr.id;

@@ -68,7 +68,7 @@ export async function openReach() {
   await modal({
     title: '🌐 qué anda con esta conexión',
     html: `<div class="cn-reach">${SITES.map(([k, site, what]) => { const x = r[k] || {}; return `<div class="mmrow"><b>${x.ok ? '✅' : '❌'} ${esc(site)}${x.ok && x.ms ? ` <span class="m">${x.ms} ms</span>` : ''}</b><span class="m">${esc(what)}</span></div>`; }).join('')}</div>
-      <p class="m">${any ? 'Lo que tiene ❌ se oculta en la app. Si prendés una VPN, tocá «probar de nuevo» y vuelve a aparecer.' : 'Todo responde: podés usar Petalwave completo.'} Tu música guardada, las letras guardadas, el ecualizador, el karaoke, los acordes, el diario y los logros andan siempre, sin internet.</p>`,
+      <p class="m"><span>${any ? 'Lo que tiene ❌ se oculta en la app. Si prendés una VPN, tocá «probar de nuevo» y vuelve a aparecer.' : 'Todo responde: podés usar Petalwave completo.'}</span> <span>Tu música guardada, las letras guardadas, el ecualizador, el karaoke, los acordes, el diario y los logros andan siempre, sin internet.</span></p>`,
     actions: [{ label: 'que no se corte la música', fn: () => { setTimeout(openBgGuide, 50); } }, { label: 'probar de nuevo', fn: () => { setTimeout(openReach, 50); } }, { label: 'cerrar', primary: true }],
   });
 }
